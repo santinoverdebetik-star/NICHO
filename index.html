@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Validador de nichos de YouTube</title>
+<style>
+:root{--bg:#0e0e10;--card:#18181c;--card2:#202026;--line:#2c2c33;--tx:#ececf1;--mut:#9a9aa6;--rojo:#ff2d45;--verde:#3ddc84;--ambar:#ffb02e;--azul:#5aa9ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--azul)}
+header{padding:28px 20px 8px;max-width:1100px;margin:0 auto}
+header h1{margin:0;font-size:30px;letter-spacing:-.5px}
+header h1 span{color:var(--rojo)}
+header p{margin:6px 0 0;color:var(--mut)}
+main{max-width:1100px;margin:0 auto;padding:12px 20px 60px}
+.caja{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
+.caja h2{margin:0 0 12px;font-size:18px}
+.fila{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.fila>label{flex:1 1 180px}
+label{display:block;font-size:13px;color:var(--mut)}
+label>input,label>select,label>textarea{display:block;width:100%;margin-top:5px}
+input,select,textarea{background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:9px;padding:10px 12px;font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--rojo);outline-offset:-1px}
+button{font:inherit;cursor:pointer;border-radius:9px;border:1px solid var(--line);background:var(--card2);color:var(--tx);padding:10px 16px}
+button:hover{border-color:#555}
+button.principal{background:var(--rojo);border-color:var(--rojo);color:#fff;font-weight:700;padding:12px 22px}
+button.principal:disabled{opacity:.5;cursor:wait}
+button.mini{padding:5px 10px;font-size:13px}
+.grande{font-size:17px}
+.nicho-in{display:flex;gap:8px;margin-top:5px}
+.nicho-in input{flex:1}
+#mic.on{background:var(--rojo);border-color:var(--rojo)}
+.ayuda{font-size:13px;color:var(--mut);margin:6px 0 0}
+details summary{cursor:pointer;color:var(--mut);margin-top:12px}
+.aviso{padding:10px 14px;border-radius:9px;margin:10px 0;font-size:14px}
+.aviso.err{background:#3a141a;border:1px solid #6d2230}
+.aviso.ok{background:#14301f;border:1px solid #23603a}
+.aviso.info{background:#1a2230;border:1px solid #2b3d5a}
+.pasos{list-style:none;padding:0;margin:0}
+.pasos li{padding:4px 0;color:var(--mut)}
+.pasos li::before{content:"○  "}
+.pasos li.ahora{color:var(--tx)}.pasos li.ahora::before{content:"◔  ";color:var(--ambar)}
+.pasos li.hecho{color:var(--verde)}.pasos li.hecho::before{content:"●  "}
+.cabeza{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.nota{width:140px;height:140px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;border:6px solid;flex:none}
+.nota b{font-size:52px;line-height:1}.nota em{font-style:normal;color:var(--mut);font-size:13px}
+.nota.bien{border-color:var(--verde)}.nota.bien b{color:var(--verde)}
+.nota.medio{border-color:var(--ambar)}.nota.medio b{color:var(--ambar)}
+.nota.mal{border-color:var(--rojo)}.nota.mal b{color:var(--rojo)}
+.ficha{color:var(--mut);font-size:13px;margin:0 0 6px}
+.ficha span{background:var(--card2);border:1px solid var(--line);padding:2px 8px;border-radius:20px;margin-right:4px;display:inline-block}
+.dicho{font-size:19px;margin:0;max-width:720px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:800px){.grid2{grid-template-columns:1fr}}
+.grid2>.caja{margin:0}
+.fac{margin:12px 0}
+.fac .t{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.fac .t b{font-weight:600}
+.bar{height:10px;background:var(--card2);border-radius:6px;overflow:hidden;margin:5px 0 3px}
+.bar i{display:block;height:100%;border-radius:6px}
+.bar i.bien{background:var(--verde)}.bar i.medio{background:var(--ambar)}.bar i.mal{background:var(--rojo)}
+.fac p{margin:0;color:var(--mut);font-size:13px}
+.freno{background:#2e2410;border:1px solid #5c4714;padding:8px 12px;border-radius:8px;font-size:14px}
+.cien{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.cien i{width:22px;height:15px;border-radius:4px;background:#e3ddd1}
+.cien i.chi{background:#8b9496}.cien i.si{background:var(--rojo)}
+.ley{list-style:none;padding:0;margin:8px 0 0;font-size:14px}
+.ley i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.ejs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.ejs a{display:block;text-decoration:none;color:var(--tx);background:var(--card2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ejs a:hover{border-color:#555}
+.ejs img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#000}
+.ejs div{padding:8px 10px;font-size:13px}
+.ejs b{display:block;font-size:13.5px;line-height:1.3;margin-bottom:4px}
+.ejs span{color:var(--mut);display:block}
+.ejs strong{color:var(--rojo);display:block;margin-top:3px}
+.riv a{display:grid;grid-template-columns:44px 1fr 110px;gap:10px;align-items:center;text-decoration:none;color:var(--tx);padding:7px 0;border-bottom:1px solid var(--line)}
+.riv img,.riv .sinfoto{width:44px;height:44px;border-radius:50%;background:var(--card2)}
+.riv span{font-size:14px}.riv span small{display:block;color:var(--mut)}
+.riv em{font-style:normal;font-size:13px;color:var(--mut);text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:var(--card2);border:1px solid var(--line);padding:4px 10px;border-radius:20px;font-size:13px}
+.chips span b{color:var(--rojo);margin-left:4px}
+.plata output{display:block;font-size:30px;font-weight:800;color:var(--verde)}
+.plata input[type=range]{width:100%;margin:10px 0 4px;padding:0}
+.chiste{color:var(--mut);font-size:14px;margin:4px 0 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--mut);font-weight:600;cursor:pointer;user-select:none}
+td.n{font-weight:800}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--card2)}
+.tabla{overflow-x:auto}
+.acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.mut{color:var(--mut)}
+.cuota{font-size:13px;color:var(--mut)}
+ol.guia li{margin:4px 0}
+code{background:var(--card2);padding:1px 6px;border-radius:5px}
+.oculto{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>Validador de nichos <span>YouTube</span></h1>
+  <p>Escribe tu nicho, elige idioma y formato, y te doy una nota de 0 a 100 con datos reales de YouTube. Funciona con tu propia API key: sin cuentas, sin límites de terceros.</p>
+</header>
+<main>
+
+<section class="caja" id="cfg">
+  <h2>1. Tu API key de YouTube</h2>
+  <div class="fila">
+    <label style="flex:3 1 320px">API key (se guarda solo en este navegador)
+      <input id="key" type="password" placeholder="AIza..." autocomplete="off" spellcheck="false">
+    </label>
+    <button id="guardarKey">Guardar</button>
+    <button id="probarKey">Probar</button>
+  </div>
+  <p class="ayuda">¿No tienes una? Mira <a href="#guia">cómo sacarla gratis en 3 minutos</a>. <span class="cuota" id="cuota"></span></p>
+  <div id="keyMsg"></div>
+</section>
+
+<section class="caja" id="form">
+  <h2>2. Tu nicho</h2>
+  <label class="grande">¿De qué va tu canal? <span class="mut">(hasta 3 formas de buscarlo, separadas por comas)</span>
+    <div class="nicho-in">
+      <input id="terminos" placeholder="ej: historias de camioneros, accidentes de camiones, rutas peligrosas">
+      <button id="mic" title="Dictar con la voz" class="oculto">🎤</button>
+    </div>
+  </label>
+  <p class="ayuda">Escribe lo que la gente buscaría en YouTube, no el nombre de tu canal.</p>
+  <div class="fila" style="margin-top:12px">
+    <label>Idioma
+      <select id="idioma"><option value="es">Español</option><option value="en">Inglés</option><option value="pt">Portugués</option></select>
+    </label>
+    <label>Formato
+      <select id="formato"><option value="medio">Vídeos de 8 a 20 minutos</option><option value="largo">Más de 20 minutos</option><option value="shorts">Shorts</option></select>
+    </label>
+    <label>Temática (para estimar el pago)
+      <select id="categoria"></select>
+    </label>
+    <label>¿Se puede hacer sin mostrar la cara?
+      <select id="sincara"><option value="auto">Según la temática</option><option value="1">Fácil (narración + archivo)</option><option value="0.55">Regular</option><option value="0.15">Difícil (hay que salir en cámara)</option></select>
+    </label>
+  </div>
+  <label id="enWrap" style="margin-top:12px">Lo mismo en inglés <span class="mut">(opcional: para ver si ya explota en inglés y en tu idioma nadie lo hace)</span>
+    <input id="terminosEn" placeholder="ej: trucker stories, truck accidents">
+  </label>
+  <details>
+    <summary>Ajustes avanzados</summary>
+    <div class="fila" style="margin-top:10px">
+      <label>Meses hacia atrás<input id="meses" type="number" min="1" max="60" value="12"></label>
+      <label>"Canal chico" = menos de X suscriptores<input id="chico" type="number" min="100" step="1000" value="20000"></label>
+      <label>"Explotó" = vistas ≥ X veces sus suscriptores<input id="mult" type="number" min="1" step="0.5" value="3"></label>
+      <label>Vistas mínimas para contar como explotó<input id="minVistas" type="number" min="0" placeholder="auto (10 mil / 100 mil en Shorts)"></label>
+    </div>
+    <div class="fila" style="margin-top:10px">
+      <label>RPM mínimo propio (US$)<input id="rpmMin" type="number" min="0" step="0.01" placeholder="auto"></label>
+      <label>RPM máximo propio (US$)<input id="rpmMax" type="number" min="0" step="0.01" placeholder="auto"></label>
+      <label style="flex:2 1 300px"><span><input id="relevancia" type="checkbox" checked style="display:inline;width:auto;margin:0 6px 0 0">Buscar también por relevancia (más muestra, +100 de cuota)</span></label>
+    </div>
+  </details>
+  <div class="acc" style="margin-top:16px">
+    <button class="principal" id="analizar">Analizar nicho</button>
+    <span class="cuota" id="coste"></span>
+  </div>
+  <div id="formMsg"></div>
+</section>
+
+<section class="caja oculto" id="progreso">
+  <h2>Investigando…</h2>
+  <ul class="pasos" id="pasos"></ul>
+</section>
+
+<section id="resultado"></section>
+
+<section class="caja" id="historial">
+  <h2>Mis nichos analizados</h2>
+  <p class="ayuda" id="histVacio">Todavía no analizaste ninguno. Cada análisis se guarda aquí para que los compares.</p>
+  <div class="tabla"><table id="histTabla" class="oculto"><thead><tr>
+    <th data-k="nombre">Nicho</th><th data-k="idioma">Idioma</th><th data-k="formato">Formato</th><th data-k="nota">Nota ▾</th>
+    <th data-k="chance">Canal nuevo</th><th data-k="pago">Pago</th><th data-k="demanda">Demanda</th><th data-k="rivales">Rivales</th>
+    <th data-k="rpm">RPM</th><th data-k="explotaron">Explotaron</th><th data-k="fecha">Fecha</th><th></th>
+  </tr></thead><tbody></tbody></table></div>
+  <div class="acc"><button class="mini" id="csv">Exportar CSV</button><button class="mini" id="borrarTodo">Borrar historial</button></div>
+</section>
+
+<section class="caja" id="guia">
+  <h2>Cómo sacar tu API key gratis</h2>
+  <ol class="guia">
+    <li>Entra en <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">console.cloud.google.com</a> con tu cuenta de Google y crea un proyecto (arriba, "Seleccionar proyecto" → "Proyecto nuevo").</li>
+    <li>Ve a <b>APIs y servicios → Biblioteca</b>, busca <b>YouTube Data API v3</b> y pulsa <b>Habilitar</b>.</li>
+    <li>Ve a <b>APIs y servicios → Credenciales → Crear credenciales → Clave de API</b>. Copia la clave y pégala arriba.</li>
+    <li>Recomendado: en la clave, "Restricciones de API" → solo <b>YouTube Data API v3</b>. No pongas restricción de "sitios web" si abres este archivo desde tu ordenador.</li>
+  </ol>
+  <p class="ayuda">Google regala 10.000 unidades de cuota al día. Cada búsqueda gasta 100; un análisis típico gasta entre 200 y 500, así que te dan para unos 20–40 nichos diarios. La cuota se renueva a medianoche, hora del Pacífico.</p>
+</section>
+
+<section class="caja">
+  <h2>Cómo se calcula la nota</h2>
+  <p class="ayuda" style="font-size:14px">Busco los vídeos más vistos de los últimos meses para tus términos (en tu idioma y formato), mido sus vistas y los canales que los subieron, y reparto 100 puntos:</p>
+  <ul class="ayuda" style="font-size:14px">
+    <li><b>Canal nuevo (30):</b> cuántos vídeos de canales chicos (menos de 20 mil suscriptores) lograron vistas de al menos 3 veces sus suscriptores. Es la señal más importante: dice si alguien que empieza de cero puede despegar.</li>
+    <li><b>Pago (25):</b> RPM estimado por temática, idioma y duración. YouTube no publica este dato; son rangos aproximados que puedes cambiar en ajustes avanzados.</li>
+    <li><b>Demanda (20):</b> vistas al mes del vídeo típico y de los 8 mejores.</li>
+    <li><b>Rivales (20):</b> cuánto se concentran las vistas en los 5 canales más grandes, el tamaño típico de los canales y cuántos vídeos son de canales de más de un millón.</li>
+    <li><b>Sin cara (5):</b> qué tan fácil es hacerlo con narración y material de archivo.</li>
+    <li><b>Extras:</b> hasta +16 si ya explota en inglés y en tu idioma casi nadie lo hace, y hasta +9 si los que explotan son canales recién creados (ola nueva).</li>
+    <li><b>Frenos:</b> si ningún canal chico explotó, la nota no pasa de 45; si casi nadie ve el tema, no pasa de 40.</li>
+  </ul>
+</section>
+</main>
+
+<script>
+'use strict';
+/* ====================== utilidades ====================== */
+const API='https://www.googleapis.com/youtube/v3/';
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,Number.isFinite(x)?x:a));
+const lin=(x,lo,hi)=>clamp((x-lo)/(hi-lo));
+const median=a=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const fmtN=n=>n>=1e6?(n/1e6).toLocaleString('es',{maximumFractionDigits:1})+' M':n>=1e3?(n/1e3).toLocaleString('es',{maximumFractionDigits:n<1e4?1:0})+' mil':String(Math.round(n));
+const fmtUSD=n=>n<10?n.toFixed(2).replace('.',','):Math.round(n).toLocaleString('es');
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const tono=v=>v>60?'bien':v>33?'medio':'mal';
+const hash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
+const pick=(arr,seed)=>arr[seed%arr.length];
+const DIA=864e5, MES=30.4*DIA;
+const IDIOMAS={es:'Español',en:'Inglés',pt:'Portugués'};
+const IDIOMA_DE={es:'español',en:'inglés',pt:'portugués'};
+const FORMATOS={medio:'8 a 20 min',largo:'Más de 20 min',shorts:'Shorts'};
+
+/* Temática -> [nombre, RPM en inglés vídeo largo (US$), facilidad sin cara 0-1] (estimaciones) */
+const CATS={
+  finanzas:['Finanzas, inversión, cripto',[12,30],.9],
+  negocios:['Negocios, emprendimiento, marketing',[8,20],.85],
+  inmuebles:['Bienes raíces',[10,25],.7],
+  tecnologia:['Tecnología, software, IA',[6,15],.85],
+  salud:['Salud, fitness, nutrición',[5,12],.6],
+  autos:['Autos, camiones, motores',[5,12],.8],
+  educacion:['Educación, ciencia',[4,10],.9],
+  hogar:['Hogar, jardinería, bricolaje',[4,10],.6],
+  belleza:['Belleza, moda',[3,8],.2],
+  historia:['Historia, documentales',[3,8],1],
+  viajes:['Viajes, geografía',[3,8],.8],
+  cocina:['Cocina, recetas',[3,7],.6],
+  crimen:['Crimen real, misterio, terror',[3,7],1],
+  motivacion:['Motivación, desarrollo personal',[3,7],.9],
+  religion:['Religión, espiritualidad',[2,6],.9],
+  curiosidades:['Curiosidades, tops, listas',[2,6],1],
+  animales:['Animales, naturaleza',[2,5],.9],
+  deportes:['Deportes',[2,5],.8],
+  entretenimiento:['Entretenimiento, famosos, humor',[1.5,4],.6],
+  gaming:['Videojuegos',[1.5,4],.8],
+  musica:['Música, relajación, ambiente',[1,3],1],
+  infantil:['Infantil',[.5,2],.9],
+  otro:['Otro / no sé',[2,6],.7]
+};
+const MULT_IDIOMA={en:1,es:.35,pt:.3};
+const RPM_SHORTS={en:[.04,.1],es:[.02,.06],pt:[.02,.05]};
+function estimarRPM(cat,idioma,formato,override){
+  if(override)return override;
+  if(formato==='shorts')return RPM_SHORTS[idioma];
+  const m=MULT_IDIOMA[idioma]*(formato==='largo'?1.15:1);
+  return CATS[cat][1].map(v=>Math.round(v*m*100)/100);
+}
+
+/* ====================== almacenamiento ====================== */
+const LS={key:'vn_apikey',hist:'vn_hist',cuota:'vn_cuota'};
+const getKey=()=>localStorage.getItem(LS.key)||'';
+const hoyPT=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date());
+function leerCuota(){try{const c=JSON.parse(localStorage.getItem(LS.cuota)||'{}');return c.d===hoyPT()?c.u:0}catch{return 0}}
+function sumarCuota(u){localStorage.setItem(LS.cuota,JSON.stringify({d:hoyPT(),u:leerCuota()+u}));pintarCuota()}
+function pintarCuota(){$('#cuota').textContent=`Cuota usada hoy desde este navegador (aprox.): ${leerCuota().toLocaleString('es')} de 10.000.`}
+const leerHist=()=>{try{return JSON.parse(localStorage.getItem(LS.hist)||'[]')}catch{return[]}};
+const guardarHist=h=>{try{localStorage.setItem(LS.hist,JSON.stringify(h.slice(0,60)))}catch{localStorage.setItem(LS.hist,JSON.stringify(h.slice(0,15)))}};
+
+/* ====================== API de YouTube ====================== */
+class ApiError extends Error{constructor(reason,msg){super(msg);this.reason=reason}}
+async function yt(endpoint,params,coste){
+  const key=getKey();
+  if(!key)throw new ApiError('sinKey','Falta la API key.');
+  const url=new URL(API+endpoint);
+  for(const [k,v] of Object.entries({...params,key}))if(v!==undefined&&v!==null&&v!=='')url.searchParams.set(k,v);
+  let r;
+  try{r=await fetch(url)}catch(e){throw new ApiError('red','No pude conectar con YouTube. Revisa tu conexión.')}
+  sumarCuota(coste);
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){
+    const e=j.error||{},reason=(e.errors&&e.errors[0]&&e.errors[0].reason)||(e.details&&e.details[0]&&e.details[0].reason)||String(r.status);
+    throw new ApiError(reason,e.message||r.statusText);
+  }
+  return j;
+}
+function explicarError(e){
+  const r=String(e.reason||''),m=String(e.message||'');
+  if(r==='sinKey')return 'Primero pega tu API key en el paso 1.';
+  if(r.includes('quota'))return 'Se acabó la cuota diaria de tu API key. Se renueva a medianoche (hora del Pacífico). Si quieres más, crea otra clave en otro proyecto de Google Cloud.';
+  if(r.includes('keyInvalid')||r==='API_KEY_INVALID'||/API key not valid/i.test(m))return 'La API key no es válida. Cópiala otra vez desde Google Cloud.';
+  if(r.includes('accessNotConfigured')||r==='SERVICE_DISABLED'||/has not been used|is disabled/i.test(m))return 'Tu proyecto de Google Cloud no tiene activada la "YouTube Data API v3". Actívala en APIs y servicios → Biblioteca (tarda 1–2 minutos en aplicarse).';
+  if(r.includes('Referer')||r.includes('ipRefererBlocked')||r==='API_KEY_HTTP_REFERRER_BLOCKED')return 'Tu API key tiene restricción de sitios web. Quítala (deja solo la restricción de API) o abre este archivo desde un sitio permitido.';
+  if(r==='red')return m;
+  return `YouTube respondió con un error (${esc(r)}): ${esc(m)}`;
+}
+function parseDur(iso){
+  const m=/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(iso||'');
+  if(!m)return 0;
+  return (+m[1]||0)*86400+(+m[2]||0)*3600+(+m[3]||0)*60+(+m[4]||0);
+}
+const trozos=(a,n)=>Array.from({length:Math.ceil(a.length/n)},(_,i)=>a.slice(i*n,i*n+n));
+
+async function buscarIds(q,idioma,formato,orden,desde){
+  const dur=formato==='shorts'?'short':formato==='medio'?'medium':'long';
+  const j=await yt('search',{part:'snippet',q,type:'video',maxResults:50,order:orden,relevanceLanguage:idioma,videoDuration:dur,publishedAfter:desde,safeSearch:'none'},100);
+  return (j.items||[]).map(i=>i.id&&i.id.videoId).filter(Boolean);
+}
+async function infoVideos(ids){
+  const out=[];
+  for(const t of trozos(ids,50)){
+    const j=await yt('videos',{part:'snippet,statistics,contentDetails',id:t.join(','),maxResults:50},1);
+    for(const v of j.items||[]){
+      const s=v.snippet||{},st=v.statistics||{},th=s.thumbnails||{};
+      out.push({id:v.id,titulo:s.title||'',canal:s.channelTitle||'',ch:s.channelId,pub:Date.parse(s.publishedAt)||Date.now(),
+        vistas:+st.viewCount||0,dur:parseDur((v.contentDetails||{}).duration),
+        lang:String(s.defaultAudioLanguage||s.defaultLanguage||'').toLowerCase(),
+        live:s.liveBroadcastContent||'none',mini:(th.medium||th.high||th.default||{}).url||''});
+    }
+  }
+  return out;
+}
+async function infoCanales(ids){
+  const out=[];
+  for(const t of trozos(ids,50)){
+    const j=await yt('channels',{part:'snippet,statistics',id:t.join(','),maxResults:50},1);
+    for(const c of j.items||[]){
+      const s=c.snippet||{},st=c.statistics||{},th=s.thumbnails||{};
+      out.push({id:c.id,nombre:s.title||'',desc:s.description||'',creado:Date.parse(s.publishedAt)||0,
+        subs:st.hiddenSubscriberCount?null:(+st.subscriberCount||0),videos:+st.videoCount||0,
+        foto:(th.default||th.medium||{}).url||''});
+    }
+  }
+  return out;
+}
+async function recolectar(terminos,idioma,formato,meses,conRelevancia){
+  const desde=new Date(Date.now()-meses*MES).toISOString().replace(/\.\d{3}Z$/,'Z');
+  const ids=new Set();
+  for(let i=0;i<terminos.length;i++){
+    (await buscarIds(terminos[i],idioma,formato,'viewCount',desde)).forEach(x=>ids.add(x));
+    if(i===0&&conRelevancia)(await buscarIds(terminos[i],idioma,formato,'relevance',desde)).forEach(x=>ids.add(x));
+  }
+  const vids=await infoVideos([...ids]);
+  const canales=await infoCanales([...new Set(vids.map(v=>v.ch))]);
+  return {vids,canales};
+}
+
+/* ====================== detección rápida de idioma ====================== */
+const STOP={
+  en:'the and of to in is how why what you your this with for are was from that it my i we they on at an'.split(' '),
+  es:'el la los las del que con una por como para mas pero muy este esta son fue por que hay sus lo se al y en es mi yo'.split(' '),
+  pt:'o os as do da dos das que com um uma para por como mais nao voce isso esta sao foi ao em e na no meu eu'.split(' ')
+};
+function idiomaProbable(txt){
+  const w=norm(txt).split(/[^a-z0-9ñ]+/).filter(Boolean);
+  const sc={en:0,es:0,pt:0};
+  for(const x of w)for(const l in STOP)if(STOP[l].includes(x))sc[l]++;
+  if(/ção|ões|ã|õ|você|não/i.test(txt))sc.pt+=2;
+  if(/ñ|¿|¡|ción\b/i.test(txt))sc.es+=2;
+  const best=Object.entries(sc).sort((a,b)=>b[1]-a[1]);
+  return best[0][1]>=2&&best[0][1]>best[1][1]?best[0][0]:null;
+}
+
+/* ====================== medición ====================== */
+const STOPWORDS=new Set([...STOP.en,...STOP.es,...STOP.pt,'shorts','short','video','videos','vídeo','vs','2024','2025','2026','top','part','parte','new','nuevo','nueva','de','a','e','y','o','u','ep','capitulo','episodio','episode','full','completo','completa','|','-','–']);
+function medir(raw,cfg){
+  const now=Date.now(),{idioma,formato,terminos}=cfg;
+  const chMap=new Map(raw.canales.map(c=>[c.id,c]));
+  const vids=raw.vids.filter(v=>{
+    if(v.live!=='none'||!v.dur||!v.vistas)return false;
+    if(formato==='shorts'?v.dur>180:formato==='medio'?(v.dur<240||v.dur>=1200):v.dur<1200)return false;
+    if(v.lang)return v.lang.startsWith(idioma);
+    const p=idiomaProbable(v.titulo+' '+v.canal);
+    return !p||p===idioma;
+  }).map(v=>{
+    const c=chMap.get(v.ch)||{},subs=c.subs===undefined?null:c.subs;
+    const meses=Math.max(1,(now-v.pub)/MES);
+    const chico=subs!==null&&subs<cfg.chico;
+    const ratio=v.vistas/Math.max(subs||0,1);
+    return {...v,subs,mes:v.vistas/meses,chico,ratio,
+      exploto:chico&&v.vistas>=cfg.mult*Math.max(subs,1)&&v.vistas>=cfg.minVistas,
+      nuevo:c.creado&&now-c.creado<365*DIA};
+  });
+  const muestra=vids.length;
+  const chicos=vids.filter(v=>v.chico).length;
+  const exp=vids.filter(v=>v.exploto);
+  const mesOrden=vids.map(v=>v.mes).sort((a,b)=>b-a);
+  const altoMes=median(mesOrden.slice(0,8));
+  const medVistasMes=median(mesOrden);
+  // canales
+  const grupos=new Map();
+  for(const v of vids){
+    const g=grupos.get(v.ch)||{id:v.ch,nombre:v.canal,vistas:0,n:0,subs:v.subs};
+    g.vistas+=v.vistas;g.n++;grupos.set(v.ch,g);
+  }
+  const palabrasNicho=[...new Set(terminos.flatMap(t=>norm(t).split(/[^a-z0-9ñ]+/)).filter(w=>w.length>=4&&!STOPWORDS.has(w)))];
+  const canales=[...grupos.values()].map(g=>{
+    const c=chMap.get(g.id)||{};
+    const txt=norm((c.nombre||'')+' '+(c.desc||''));
+    return {...g,nombre:c.nombre||g.nombre,foto:c.foto||'',dedicado:g.n>=2||palabrasNicho.some(w=>txt.includes(w))};
+  }).sort((a,b)=>b.vistas-a.vistas);
+  const total=vids.reduce((s,v)=>s+v.vistas,0)||1;
+  const top5Share=Math.round(canales.slice(0,5).reduce((s,c)=>s+c.vistas,0)/total*100);
+  const dedicados=canales.filter(c=>c.dedicado);
+  const top5=(dedicados.length?dedicados:canales).slice(0,5).map(({id,nombre,foto,subs,vistas})=>({id,nombre,foto,subs,vistas}));
+  const subsConocidos=canales.map(c=>c.subs).filter(s=>s!==null);
+  const medSubs=median(subsConocidos);
+  const grandes=vids.filter(v=>v.subs!==null&&v.subs>=1e6).length;
+  const bigShare=muestra?grandes/muestra:0;
+  const ejemplos=[...exp].sort((a,b)=>b.vistas-a.vistas).slice(0,6).map(({id,titulo,canal,subs,vistas,mini})=>({id,titulo,canal,subs,vistas,mini}));
+  // palabras que se repiten en los que funcionan
+  const base=exp.length>=5?exp:[...vids].sort((a,b)=>b.mes-a.mes).slice(0,15);
+  const cuenta=new Map();
+  for(const v of base){
+    const vistas=new Set();
+    for(const w of v.titulo.split(/[^\p{L}\p{N}]+/u)){
+      const n=norm(w);
+      if(n.length<4||STOPWORDS.has(n)||palabrasNicho.includes(n)||/^\d+$/.test(n)||vistas.has(n))continue;
+      vistas.add(n);
+      const e=cuenta.get(n)||{w:w.toLowerCase(),n:0};e.n++;cuenta.set(n,e);
+    }
+  }
+  const palabras=[...cuenta.values()].filter(e=>e.n>=2).sort((a,b)=>b.n-a.n).slice(0,14);
+  return {muestra,chicos,explotaron:exp.length,nuevosExplotaron:exp.filter(v=>v.nuevo).length,
+    altoMes,medVistasMes,top5Share,medSubs,bigShare,activos:dedicados.length,top5,ejemplos,palabras,
+    canalesEnMuestra:canales.length};
+}
+
+/* ====================== puntuación ====================== */
+function puntuar(m,cfg,en){
+  const sh=cfg.formato==='shorts'?1:0;
+  const r=m.muestra?m.explotaron/m.muestra:0;
+  const f={};
+  f.chance=1-Math.exp(-r/.08);
+  const rpmMid=(cfg.rpm[0]+cfg.rpm[1])/2;
+  f.pago=lin(Math.log10(Math.max(rpmMid,.001)),Math.log10(.3),Math.log10(20));
+  f.demanda=.6*lin(Math.log10(m.medVistasMes+1),2.5+sh,5.5+sh)+.4*lin(Math.log10(m.altoMes+1),3.5+sh,6.5+sh);
+  f.rivales=1-clamp(.4*lin(m.top5Share,25,85)+.35*lin(Math.log10(m.medSubs+1),3.5,6.3)+.25*m.bigShare);
+  f.sinCara=cfg.sinCara;
+  let puente=0;
+  if(en&&en.muestra>=8&&en.explotaron>=3){
+    const rEn=en.explotaron/en.muestra;
+    puente=clamp((1-Math.exp(-rEn/.08))*(1-lin(m.activos,2,15))*(en.medVistasMes>=m.medVistasMes*.8?1:.6));
+  }
+  const calor=clamp((m.explotaron?m.nuevosExplotaron/m.explotaron:0)*clamp(m.explotaron/5)*(1-clamp(m.bigShare*2)));
+  const factores=[
+    {k:'Canal nuevo',v:f.chance,max:30,t:`${m.explotaron} vídeos de canales chicos explotaron`,
+      por:`De ${m.muestra} vídeos que miré, ${m.chicos} son de canales chicos (menos de ${fmtN(cfg.chico)}) y ${m.explotaron} lograron al menos ${cfg.mult} veces sus suscriptores en vistas.`},
+    {k:'Pago',v:f.pago,max:25,t:`${fmtUSD(cfg.rpm[0])} a ${fmtUSD(cfg.rpm[1])} US$ por mil vistas`,
+      por:cfg.rpmPropio?'RPM que pusiste tú en ajustes avanzados.':'Estimación por temática, idioma y duración. YouTube no publica este dato.'},
+    {k:'Demanda',v:f.demanda,max:20,t:`El vídeo típico: ${fmtN(m.medVistasMes)} vistas al mes`,
+      por:`Los 8 mejores vídeos hacen unas ${fmtN(m.altoMes)} vistas al mes; el del medio, ${fmtN(m.medVistasMes)}.`},
+    {k:'Rivales',v:f.rivales,max:20,t:`${m.activos} canales dedicados al tema`,
+      por:`Los 5 canales más vistos se llevan el ${m.top5Share} % de las vistas. El canal típico tiene ${fmtN(m.medSubs)} suscriptores y el ${Math.round(m.bigShare*100)} % de los vídeos son de canales de más de un millón.`},
+    {k:'Sin cara',v:f.sinCara,max:5,t:f.sinCara>.66?'Fácil sin mostrarte':f.sinCara>.33?'Se puede, con esfuerzo':'Cuesta sin mostrarte',
+      por:'Qué tan fácil es hacerlo con narración y material de archivo.'}
+  ];
+  if(puente>.12)factores.push({k:'Falta en tu idioma',v:puente,max:16,extra:true,t:'Ya explota en inglés',
+    por:`En inglés explotaron ${en.explotaron} vídeos de canales chicos (de ${en.muestra}). En ${IDIOMA_DE[cfg.idioma]} solo encontré ${m.activos} canales dedicados.`});
+  if(calor>.08)factores.push({k:'Ola nueva',v:calor,max:9,extra:true,t:'Canales recién creados explotando',
+    por:`${m.nuevosExplotaron} de los ${m.explotaron} que explotaron son canales de menos de un año, y casi no hay canales gigantes metidos.`});
+  factores.forEach(x=>x.pts=x.v*x.max);
+  const bruto=Math.min(100,Math.round(factores.reduce((s,x)=>s+x.pts,0)));
+  let nota=bruto,freno='';
+  if(m.explotaron===0&&nota>45){nota=45;freno='Ningún canal chico consiguió explotar en la muestra'}
+  if(f.demanda<.15&&nota>40){nota=40;freno='Casi nadie ve estos vídeos'}
+  // reparto de puntos enteros que sume la nota
+  const suma=factores.reduce((s,x)=>s+x.pts,0);
+  if(suma>0&&Math.abs(suma-nota)>.5)factores.forEach(x=>x.pts=Math.min(x.max,x.pts*nota/suma));
+  factores.forEach(x=>x.ent=Math.floor(x.pts));
+  let resto=nota-factores.reduce((s,x)=>s+x.ent,0);
+  for(const x of [...factores].sort((a,b)=>(b.pts-b.ent)-(a.pts-a.ent))){if(resto<=0)break;if(x.ent<x.max){x.ent++;resto--}}
+  return {nota,bruto,freno,f,puente,calor,factores,pocos:m.muestra<25};
+}
+
+/* ====================== veredicto ====================== */
+function veredicto(res){
+  const {nota,f,cfg}=res,s=hash(cfg.nombre+cfg.idioma+cfg.formato);
+  const abre=nota>=75?['Me cuesta admitirlo, pero este nicho tiene pinta de ganador.','Vaya. Por una vez me traes algo decente.','Esto huele a dinero. Y no es el tuyo todavía.']
+    :nota>=60?['Es un buen nicho. Tampoco te emociones.','Hay hueco. No es oro, pero brilla bastante.','Se puede, y con cabeza hasta se gana.']
+    :nota>=40?['Ni frío ni caliente. Tibio, como el café que te olvidaste en la mesa.','Se puede, pero vas a sudar cada suscriptor.','Ni bueno ni malo. Depende de que lo hagas mejor que el resto, que ya es mucho pedir.']
+    :['Este nicho está más muerto que el canal de un exyoutuber.','Si buscabas una forma lenta de perder el tiempo, felicidades: la encontraste.','No. Siguiente nicho.'];
+  const k=['chance','pago','demanda','rivales'];
+  const mejor=[...k].sort((a,b)=>f[b]-f[a])[0],peor=[...k].sort((a,b)=>f[a]-f[b])[0];
+  const bien={chance:'Lo bueno: aquí los canales chicos sí explotan, el algoritmo todavía reparte suerte.',pago:'Lo bueno: paga bien, que es lo que de verdad te importa.',demanda:'Lo bueno: la gente ve esto a montones.',rivales:'Lo bueno: los rivales son flojos; con hacerlo bien ya destacas.'};
+  const mal={chance:'Lo malo: aquí los canales chicos no despegan ni con cohete.',pago:'Lo malo: paga en monedas.',demanda:'Lo malo: casi nadie lo ve.',rivales:'Lo malo: los de arriba tienen presupuesto de película y tú, un micrófono de 20 dólares.'};
+  const partes=[pick(abre,s)];
+  if(f[mejor]>.5)partes.push(bien[mejor]);
+  if(f[peor]<.4)partes.push(mal[peor]);
+  if(res.puente>.12)partes.push('En inglés ya funciona y en tu idioma casi nadie lo hace: alguien lo va a traer, que seas tú.');
+  if(cfg.formato==='shorts')partes.push('Y en Shorts cobras en centavos: úsalo para crecer, no para comer.');
+  return partes.join(' ');
+}
+
+/* ====================== flujo principal ====================== */
+const PASOS=['Buscando vídeos del nicho','Midiendo vídeos y canales','Comparando con inglés','Calculando la nota'];
+function pintarPasos(i,conEn){
+  $('#pasos').innerHTML=PASOS.filter((p,j)=>conEn||j!==2).map((p,j)=>`<li class="${j<i?'hecho':j===i?'ahora':''}">${p}</li>`).join('');
+}
+function leerForm(){
+  const terminos=$('#terminos').value.split(',').map(t=>t.trim()).filter(Boolean).slice(0,3);
+  const terminosEn=$('#terminosEn').value.split(',').map(t=>t.trim()).filter(Boolean).slice(0,2);
+  const idioma=$('#idioma').value,formato=$('#formato').value,categoria=$('#categoria').value;
+  const sc=$('#sincara').value;
+  const rMin=parseFloat($('#rpmMin').value),rMax=parseFloat($('#rpmMax').value);
+  const rpmPropio=rMin>=0&&rMax>0&&rMax>=rMin?[rMin,rMax]:null;
+  const mv=parseFloat($('#minVistas').value);
+  return {terminos,terminosEn:idioma==='en'?[]:terminosEn,idioma,formato,categoria,
+    nombre:terminos[0]||'',
+    sinCara:sc==='auto'?CATS[categoria][2]:+sc,
+    meses:clamp(parseFloat($('#meses').value)||12,1,60),
+    chico:Math.max(100,parseFloat($('#chico').value)||20000),
+    mult:Math.max(1,parseFloat($('#mult').value)||3),
+    minVistas:Number.isFinite(mv)&&mv>=0?mv:(formato==='shorts'?100000:10000),
+    rpm:estimarRPM(categoria,idioma,formato,rpmPropio),rpmPropio:!!rpmPropio,
+    relevancia:$('#relevancia').checked};
+}
+function costeEstimado(){
+  const c=leerForm();
+  const n=c.terminos.length?c.terminos.length+(c.relevancia?1:0)+c.terminosEn.length:0;
+  $('#coste').textContent=n?`Gastará unas ${n*100+6} unidades de cuota (de 10.000 diarias).`:'';
+}
+async function analizar(){
+  const cfg=leerForm();$('#formMsg').innerHTML='';
+  if(!getKey()){$('#formMsg').innerHTML=`<div class="aviso err">Primero pega y guarda tu API key en el paso 1.</div>`;$('#key').focus();return}
+  if(!cfg.terminos.length){$('#formMsg').innerHTML=`<div class="aviso err">Escribe de qué va tu canal.</div>`;$('#terminos').focus();return}
+  const btn=$('#analizar');btn.disabled=true;btn.textContent='Analizando…';
+  const conEn=cfg.terminosEn.length>0;
+  $('#progreso').classList.remove('oculto');$('#resultado').innerHTML='';pintarPasos(0,conEn);
+  try{
+    const raw=await recolectar(cfg.terminos,cfg.idioma,cfg.formato,cfg.meses,cfg.relevancia);
+    pintarPasos(1,conEn);
+    const m=medir(raw,cfg);
+    if(m.muestra<8)throw new ApiError('pocos',`Busqué y solo encontré ${m.muestra} vídeos de eso en ${IDIOMA_DE[cfg.idioma]} y ese formato. O eres un genio, o a nadie le importa. Prueba con otras palabras.`);
+    let en=null;
+    if(conEn){
+      pintarPasos(2,conEn);
+      try{
+        const rawEn=await recolectar(cfg.terminosEn,'en',cfg.formato,cfg.meses,false);
+        en=medir(rawEn,{...cfg,idioma:'en',terminos:cfg.terminosEn});
+      }catch(e){if(String(e.reason).includes('quota'))throw e;en=null}
+    }
+    pintarPasos(conEn?3:2,conEn);
+    const p=puntuar(m,cfg,en);
+    const res={id:Date.now().toString(36),fecha:Date.now(),cfg,m,en:en&&{muestra:en.muestra,explotaron:en.explotaron,ejemplos:en.ejemplos.slice(0,4)},...p};
+    res.veredicto=veredicto(res);
+    const h=leerHist();h.unshift(res);guardarHist(h);pintarHist();
+    pintarResultado(res);
+  }catch(e){
+    $('#resultado').innerHTML=`<div class="caja"><div class="aviso err">${e.reason==='pocos'?esc(e.message):explicarError(e)}</div></div>`;
+  }finally{
+    $('#progreso').classList.add('oculto');btn.disabled=false;btn.textContent='Analizar nicho';
+  }
+}
+
+/* ====================== pintar resultado ====================== */
+function pintarResultado(res){
+  const {cfg,m,nota}=res,c=nota>=60?'bien':nota>=40?'medio':'mal';
+  const n=Math.min(120,m.muestra),esc1=n/m.muestra,iE=Math.round(m.explotaron*esc1),iC=Math.round(m.chicos*esc1);
+  const grandes=m.muestra-m.chicos;
+  const vid=e=>`<a href="https://www.youtube.com/watch?v=${encodeURIComponent(e.id)}" target="_blank" rel="noopener"><img src="${esc(e.mini)}" alt="" loading="lazy"><div><b>${esc(e.titulo)}</b><span>${esc(e.canal)} · ${e.subs==null?'suscriptores ocultos':fmtN(e.subs)+' suscriptores'}</span><strong>${fmtN(e.vistas)} vistas${e.subs?` · ${Math.round(e.vistas/Math.max(e.subs,1))>999?'más de 999':Math.round(e.vistas/Math.max(e.subs,1))}× sus subs`:''}</strong></div></a>`;
+  $('#resultado').innerHTML=`
+  <section class="caja"><div class="cabeza">
+    <div class="nota ${c}"><b>${nota}</b><em>de 100</em></div>
+    <div style="flex:1 1 300px"><p class="ficha">${esc(cfg.terminos.join(', '))} <span>${IDIOMAS[cfg.idioma]}</span><span>${FORMATOS[cfg.formato]}</span><span>${esc(CATS[cfg.categoria][0])}</span></p>
+    <p class="dicho">${esc(res.veredicto)}</p></div></div>
+    ${res.pocos?`<p class="freno" style="margin-top:12px">Solo encontré ${m.muestra} vídeos: tómalo con pinzas.</p>`:''}
+  </section>
+  <div class="grid2">
+    <section class="caja"><h2>De dónde sale tu ${nota}</h2>
+      ${res.factores.map(x=>`<div class="fac"><div class="t"><b>${esc(x.k)}${x.extra?' (extra)':''}</b><span>${x.ent} de ${x.max}</span></div>
+      <div class="bar"><i class="${x.extra?'bien':tono(x.v*100)}" style="width:${Math.round(x.ent/x.max*100)}%"></i></div>
+      <p><b style="color:var(--tx)">${esc(x.t)}.</b> ${esc(x.por)}</p></div>`).join('')}
+      ${res.freno?`<p class="freno">La cuenta daba ${res.bruto}, pero te bajé a ${nota}. ${esc(res.freno)}.</p>`:''}
+    </section>
+    <div>
+      <section class="caja"><h2>De ${m.muestra} vídeos del nicho</h2>
+        <div class="cien">${Array.from({length:n},(_,i)=>`<i class="${i<iE?'si':i<iC?'chi':''}"></i>`).join('')}</div>
+        <ul class="ley"><li><i style="background:var(--rojo)"></i><b>${m.explotaron}</b> explotaron en canales chicos</li>
+        <li><i style="background:#8b9496"></i><b>${m.chicos-m.explotaron}</b> de canales chicos que no</li>
+        <li><i style="background:#e3ddd1"></i><b>${grandes}</b> de canales grandes (o con suscriptores ocultos)</li></ul>
+      </section>
+      <section class="caja plata" style="margin-top:14px"><h2>Lo que ganarías al mes (solo anuncios)</h2>
+        <output id="gana"></output>
+        <input id="barra" type="range" min="0" max="100" value="33" aria-label="Vistas al mes">
+        <div>Con <b id="vis"></b> vistas al mes · RPM ${fmtUSD(cfg.rpm[0])}–${fmtUSD(cfg.rpm[1])} US$</div>
+        <p class="chiste" id="chiste"></p>
+      </section>
+    </div>
+  </div>
+  ${m.ejemplos.length?`<section class="caja"><h2>Estos canales chicos sí pudieron</h2><div class="ejs">${m.ejemplos.map(vid).join('')}</div></section>`:''}
+  ${res.puente>.12&&res.en&&res.en.ejemplos.length?`<section class="caja"><h2>Esto ya explota en inglés</h2><p class="ayuda">Y en ${IDIOMA_DE[cfg.idioma]} solo encontré ${m.activos} ${m.activos===1?'canal dedicado':'canales dedicados'}. Alguien lo va a traer.</p><div class="ejs" style="margin-top:10px">${res.en.ejemplos.map(vid).join('')}</div></section>`:''}
+  ${m.palabras.length?`<section class="caja"><h2>Palabras que más se repiten en los títulos que funcionan</h2><div class="chips">${m.palabras.map(p=>`<span>${esc(p.w)}<b>${p.n}</b></span>`).join('')}</div><p class="ayuda">Úsalas como pista de qué ángulos piden los espectadores.</p></section>`:''}
+  ${m.top5.length?`<section class="caja"><h2>Contra quién peleas</h2><p class="ayuda">Canales que se dedican al tema (más de un vídeo en la muestra o el tema en su nombre/descripción).</p><div class="riv">${m.top5.map(o=>`<a href="https://www.youtube.com/channel/${encodeURIComponent(o.id)}" target="_blank" rel="noopener">${o.foto?`<img src="${esc(o.foto)}" alt="" loading="lazy">`:'<i class="sinfoto"></i>'}<span><b>${esc(o.nombre)}</b><small>${o.subs==null?'suscriptores ocultos':fmtN(o.subs)+' suscriptores'}</small></span><em>${fmtN(o.vistas)} vistas en la muestra</em></a>`).join('')}</div></section>`:''}
+  <div class="acc"><button id="copiar">Copiar resumen</button><button id="otro" class="principal">Probar otro nicho</button></div>`;
+  const barra=$('#barra');
+  const calc=()=>{
+    const v=Math.round(10**(4+ +barra.value/100*3)/1e3)*1e3,lo=v/1e3*cfg.rpm[0],hi=v/1e3*cfg.rpm[1];
+    $('#vis').textContent=v>=1e6?(v/1e6).toLocaleString('es',{maximumFractionDigits:1})+' M':Math.round(v/1e3)+' mil';
+    $('#gana').textContent=`${fmtUSD(lo)} a ${fmtUSD(hi)} US$`;
+    $('#chiste').textContent=hi<5?'No alcanza ni para el café.':hi<60?'Una pizza al mes. Sin bebida.':hi<400?'Te paga el internet y algo de dignidad.':hi<2500?'Ya puedes decir que trabajas de esto sin mentir mucho.':'Esto ya es un sueldo. Ahora a conseguir esas vistas.';
+  };
+  barra.oninput=calc;calc();
+  $('#otro').onclick=()=>{$('#resultado').innerHTML='';$('#terminos').value='';$('#terminosEn').value='';$('#terminos').focus();scrollTo({top:$('#form').offsetTop-10,behavior:'smooth'})};
+  $('#copiar').onclick=async()=>{
+    const txt=`Nicho: ${cfg.terminos.join(', ')} (${IDIOMAS[cfg.idioma]}, ${FORMATOS[cfg.formato]})\nNota: ${nota}/100\n${res.veredicto}\n`+res.factores.map(x=>`- ${x.k}: ${x.ent}/${x.max} — ${x.t}`).join('\n');
+    try{await navigator.clipboard.writeText(txt);$('#copiar').textContent='Copiado'}catch{$('#copiar').textContent='No pude copiar'}
+  };
+  $('#resultado').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ====================== historial ====================== */
+let orden={k:'nota',d:-1};
+const filaHist=r=>({id:r.id,nombre:r.cfg.terminos.join(', '),idioma:IDIOMAS[r.cfg.idioma],formato:FORMATOS[r.cfg.formato],nota:r.nota,
+  chance:Math.round(r.f.chance*100),pago:Math.round(r.f.pago*100),demanda:Math.round(r.f.demanda*100),rivales:Math.round(r.f.rivales*100),
+  rpm:`${fmtUSD(r.cfg.rpm[0])}–${fmtUSD(r.cfg.rpm[1])}`,rpmN:r.cfg.rpm[0],explotaron:`${r.m.explotaron}/${r.m.muestra}`,expN:r.m.muestra?r.m.explotaron/r.m.muestra:0,fecha:r.fecha});
+function pintarHist(){
+  const h=leerHist().map(filaHist);
+  $('#histVacio').classList.toggle('oculto',h.length>0);$('#histTabla').classList.toggle('oculto',!h.length);
+  const key=orden.k==='rpm'?'rpmN':orden.k==='explotaron'?'expN':orden.k;
+  h.sort((a,b)=>(a[key]>b[key]?1:a[key]<b[key]?-1:0)*orden.d);
+  const col=v=>`style="color:var(--${v>60?'verde':v>33?'ambar':'rojo'})"`;
+  $('#histTabla tbody').innerHTML=h.map(r=>`<tr class="click" data-id="${r.id}"><td>${esc(r.nombre)}</td><td>${r.idioma}</td><td>${r.formato}</td>
+    <td class="n" style="color:var(--${r.nota>=60?'verde':r.nota>=40?'ambar':'rojo'})">${r.nota}</td>
+    <td ${col(r.chance)}>${r.chance}</td><td ${col(r.pago)}>${r.pago}</td><td ${col(r.demanda)}>${r.demanda}</td><td ${col(r.rivales)}>${r.rivales}</td>
+    <td>${r.rpm}</td><td>${r.explotaron}</td><td class="mut">${new Date(r.fecha).toLocaleDateString('es')}</td>
+    <td><button class="mini" data-borrar="${r.id}" title="Borrar">✕</button></td></tr>`).join('');
+}
+$('#histTabla').addEventListener('click',e=>{
+  const th=e.target.closest('th[data-k]');
+  if(th){const k=th.dataset.k;orden=orden.k===k?{k,d:-orden.d}:{k,d:k==='nombre'?1:-1};pintarHist();return}
+  const b=e.target.closest('[data-borrar]');
+  if(b){guardarHist(leerHist().filter(r=>r.id!==b.dataset.borrar));pintarHist();return}
+  const tr=e.target.closest('tr[data-id]');
+  if(tr){const r=leerHist().find(x=>x.id===tr.dataset.id);if(r)pintarResultado(r)}
+});
+$('#csv').onclick=()=>{
+  const h=leerHist();if(!h.length)return;
+  const q=v=>`"${String(v).replace(/"/g,'""')}"`;
+  const filas=[['nicho','idioma','formato','tematica','nota','canal_nuevo','pago','demanda','rivales','rpm_min','rpm_max','muestra','explotaron','canales_dedicados','top5_share','vistas_mes_tipico','fecha','veredicto']]
+    .concat(h.map(r=>[r.cfg.terminos.join(', '),r.cfg.idioma,r.cfg.formato,CATS[r.cfg.categoria][0],r.nota,Math.round(r.f.chance*100),Math.round(r.f.pago*100),Math.round(r.f.demanda*100),Math.round(r.f.rivales*100),r.cfg.rpm[0],r.cfg.rpm[1],r.m.muestra,r.m.explotaron,r.m.activos,r.m.top5Share,Math.round(r.m.medVistasMes),new Date(r.fecha).toISOString().slice(0,10),r.veredicto]));
+  const blob=new Blob(['﻿'+filas.map(f=>f.map(q).join(',')).join('\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mis-nichos.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+$('#borrarTodo').onclick=()=>{if(confirm('¿Borrar todo el historial de nichos?')){localStorage.removeItem(LS.hist);pintarHist()}};
+
+/* ====================== API key ====================== */
+$('#key').value=getKey();
+$('#guardarKey').onclick=()=>{localStorage.setItem(LS.key,$('#key').value.trim());$('#keyMsg').innerHTML='<div class="aviso ok">Guardada en este navegador.</div>'};
+$('#probarKey').onclick=async()=>{
+  localStorage.setItem(LS.key,$('#key').value.trim());
+  $('#keyMsg').innerHTML='<div class="aviso info">Probando…</div>';
+  try{await yt('videos',{part:'id',id:'dQw4w9WgXcQ'},1);$('#keyMsg').innerHTML='<div class="aviso ok">Funciona. Ya puedes analizar nichos.</div>'}
+  catch(e){$('#keyMsg').innerHTML=`<div class="aviso err">${explicarError(e)}</div>`}
+};
+
+/* ====================== voz (opcional, Chrome/Edge) ====================== */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){
+  const mic=$('#mic');mic.classList.remove('oculto');let rec=null;
+  mic.onclick=()=>{
+    if(rec){rec.stop();return}
+    rec=new SR();rec.lang={es:'es-ES',en:'en-US',pt:'pt-BR'}[$('#idioma').value];rec.interimResults=true;
+    mic.classList.add('on');
+    rec.onresult=e=>{$('#terminos').value=[...e.results].map(r=>r[0].transcript).join(' ');costeEstimado()};
+    rec.onend=rec.onerror=()=>{mic.classList.remove('on');rec=null};
+    rec.start();
+  };
+}
+
+/* ====================== arranque ====================== */
+$('#categoria').innerHTML=Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+$('#categoria').value='otro';
+const syncEn=()=>$('#enWrap').classList.toggle('oculto',$('#idioma').value==='en');
+$('#idioma').onchange=()=>{syncEn();costeEstimado()};
+['#terminos','#terminosEn','#relevancia'].forEach(s=>$(s).addEventListener('input',costeEstimado));
+$('#terminos').addEventListener('keydown',e=>{if(e.key==='Enter')analizar()});
+$('#analizar').onclick=analizar;
+syncEn();pintarCuota();pintarHist();costeEstimado();
+</script>
+</body>
+</html>
